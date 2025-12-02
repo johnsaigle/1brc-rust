@@ -14,9 +14,13 @@ struct Stat {
     vals: Vec<f32>,
 }
 
-fn main() {
-    // Iterate over file
+pub fn onebrc() {
     let f = File::open("input.txt").expect("file open should work");
+    // let file_size = f.metadata().expect("valid metadata").len();
+    // let workers = 8;
+    // let chunk_size = file_size / workers;
+    // // Align chunks with newlines
+
     let mut reader = BufReader::new(f);
 
     let mut station_data: HashMap<String, Stat> = HashMap::new();
@@ -24,14 +28,22 @@ fn main() {
     let mut count = 0;
     let mut bz = 1usize;
 
-    println!("name;min;mean;max");
+    // println!("name;min;mean;max");
+
     while bz > 0 {
         let mut line = String::new();
+        // TODO: parallelize
+        //
+        //   Idea: split the file into chunks, and process each chunk in parallel
+        //   e.g try 10 chunks by splitting the file into 10 equal parts.
+        //   Parts should align with a new line separator to make sure they're well-formed.
+        //
+        //   What to do with HashMap? Would need to be thread-safe.
+        //   Or we could combine them later?
         bz = reader.read_line(&mut line).expect("read line should work");
 
         let (station, temp) = line.split_once(";").expect("line is well-formed");
 
-        // println!("{station};{temp}");
         let itemp: f32 = temp.trim_end().parse().expect("should be float");
         if let Some(stat) = station_data.get_mut(station) {
             stat.vals.push(itemp)
@@ -40,10 +52,10 @@ fn main() {
             station_data.insert(station.to_string(), Stat { vals });
         }
         count += 1;
-        if count % 100 == 0 {
-            println!("Processed {count} rows...");
-            println!("Processed {} unique stations...", station_data.keys().len());
-        }
+        // if count % 100 == 0 {
+        //     println!("Processed {count} rows...");
+        //     println!("Processed {} unique stations...", station_data.keys().len());
+        // }
         if count == 10_00 {
             break;
         }
